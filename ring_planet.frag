@@ -2,6 +2,7 @@
 // Original: "Ring planet" by fpiaggio (2026-12-14, AI assisted)
 // Source: https://www.shadertoy.com/view/NclfRN
 // License: CC-BY-NC-SA-4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
+// MarmaladeSkies haze 28 29 32  (the horizon's average colour: the world's fog fades into it, not the map's)
 // Modifications for MarmaladeSkies: wired to native 360-degree Tribes 3D camera ray (vRay),
 // positioned planet overhead in the sky with proper front/back ray guards, fwidth AA for
 // sniper zoom, subtle audio reactivity, and Tribes horizon fog blending. The original's
@@ -240,7 +241,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     C = pow(1.0 - exp(-C * 1.53), vec3(0.467));
 
-    float fog = exp(-max(d.z, 0.0) * 6.5) * uHorizonBlend;
+    // Horizon fog: exactly the haze colour at the horizon, where the far ground stands fully fogged,
+    // fading into the sky's own colour over 12 degrees (d.z 0.208).
+    float fog = max(exp(-max(d.z, 0.0) * 6.5) * uHorizonBlend, (1.0 - smoothstep(0.0, 0.208, d.z)) * min(uHorizonBlend * 4.0, 1.0));
     C = mix(C, uHazeColor, clamp(fog, 0.0, 1.0));
 
     fragColor = vec4(C, 1.0);
