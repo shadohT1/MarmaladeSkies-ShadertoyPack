@@ -3,6 +3,7 @@
 // Source: https://www.shadertoy.com/view/ll3SWl
 // License: CC-BY-NC-SA-4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
 // MarmaladeSkies quality 50  (soft clouds: drawn at half the screen resolution, then smoothed)
+// MarmaladeSkies haze 233 225 213  (the horizon's average colour: the world's fog fades into it, not the map's)
 // Modifications for MarmaladeSkies: wired to the Tribes camera ray (vRay), steps that grow
 // with distance and stay smaller than the cloud detail they sample, integer hash, a clear
 // bubble around the player, subtle audio reactivity and Tribes horizon fog blending.
@@ -94,7 +95,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     col = mix(col, sum.rgb, clamp(sum.a, 0.0, 1.0));
 
-    float fog = exp(-max(d.z, 0.0) * 6.5) * uHorizonBlend;
+    // Horizon fog: exactly the haze colour at the horizon, where the far ground stands fully fogged,
+    // fading into the sky's own colour over 12 degrees (d.z 0.208).
+    float fog = max(exp(-max(d.z, 0.0) * 6.5) * uHorizonBlend, (1.0 - smoothstep(0.0, 0.208, d.z)) * min(uHorizonBlend * 4.0, 1.0));
     col = mix(col, uHazeColor, clamp(fog, 0.0, 1.0));
 
     fragColor = vec4(col, 1.0);

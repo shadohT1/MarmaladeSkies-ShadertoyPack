@@ -2,6 +2,7 @@
 // Original: "Base warp fBM" by trinketMage (2019-10-10)
 // Source: https://www.shadertoy.com/view/tdG3Rd
 // License: CC-BY-NC-SA-4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
+// MarmaladeSkies haze 221 50 168 live  (starts at the horizon's average colour, then follows it)
 // Modifications for MarmaladeSkies: mapped onto 360-degree Tribes 3D sky dome via vRay,
 // added subtle audio-reactive drift/glow and Tribes horizon fog blending.
 
@@ -90,7 +91,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec3 col = colormap(shade).rgb;
     col *= 0.92 + 0.14 * uEnergy + 0.12 * uBeat;
 
-    float fog = exp(-max(d.z, 0.0) * 6.5) * uHorizonBlend;
+    // Horizon fog: exactly the haze colour at the horizon, where the far ground stands fully fogged,
+    // fading into the sky's own colour over 12 degrees (d.z 0.208).
+    float fog = max(exp(-max(d.z, 0.0) * 6.5) * uHorizonBlend, (1.0 - smoothstep(0.0, 0.208, d.z)) * min(uHorizonBlend * 4.0, 1.0));
     col = mix(col, uHazeColor, clamp(fog, 0.0, 1.0));
 
     fragColor = vec4(col, 1.0);
